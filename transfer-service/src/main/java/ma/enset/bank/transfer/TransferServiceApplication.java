@@ -10,4 +10,9 @@ public class TransferServiceApplication {
 		SpringApplication.run(TransferServiceApplication.class, args);
 	}
 
+	@Bean
+	ToolCallbackProvider beneficiaryMcpTools(TransferTools tools) {
+		return MethodToolCallbackProvider.builder().toolObjects(tools).build();
+	}
+
 }
