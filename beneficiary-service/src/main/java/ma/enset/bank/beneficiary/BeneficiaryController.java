@@ -48,12 +48,14 @@ public class BeneficiaryController {
 
     @GetMapping("/queries/beneficiaries")
     public CompletableFuture<List<Beneficiary>> all(@RequestParam(defaultValue = "100") int limit) {
-        return queries.query(new Api.GetAllBeneficiaries(limit), ResponseTypes.multipleInstancesOf(Beneficiary.class));
+        return queries.query(new Api.GetAllBeneficiaries(limit),
+                ResponseTypes.instanceOf(Api.BeneficiaryList.class)).thenApply(Api.BeneficiaryList::items);
     }
 
     @GetMapping("/queries/beneficiaries/search")
     public CompletableFuture<List<Beneficiary>> search(@RequestParam String name) {
-        return queries.query(new Api.SearchBeneficiaries(name), ResponseTypes.multipleInstancesOf(Beneficiary.class));
+        return queries.query(new Api.SearchBeneficiaries(name),
+                ResponseTypes.instanceOf(Api.BeneficiaryList.class)).thenApply(Api.BeneficiaryList::items);
     }
 
     @GetMapping("/queries/beneficiaries/{id}")

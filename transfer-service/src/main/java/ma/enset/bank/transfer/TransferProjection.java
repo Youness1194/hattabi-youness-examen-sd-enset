@@ -39,8 +39,8 @@ public class TransferProjection {
     }
 
     @QueryHandler
-    public List<Transfer> handle(Api.GetAllTransfers q) {
-        return repo.findAll().stream().limit(q.limit()).toList();
+    public Api.TransferList handle(Api.GetAllTransfers q) {
+        return new Api.TransferList(repo.findAll().stream().limit(q.limit()).toList());
     }
 
     @QueryHandler
@@ -49,12 +49,12 @@ public class TransferProjection {
     }
 
     @QueryHandler
-    public List<Transfer> handle(Api.GetTransfersByBeneficiary q) {
-        return repo.findByBeneficiaryId(q.beneficiaryId());
+    public Api.TransferList handle(Api.GetTransfersByBeneficiary q) {
+        return new Api.TransferList(repo.findByBeneficiaryId(q.beneficiaryId()));
     }
 
     @QueryHandler
-    public List<Transfer> handle(Api.GetTransfersByStatus q) {
-        return repo.findByStatus(q.status());
+    public Api.TransferList handle(Api.GetTransfersByStatus q) {
+        return new Api.TransferList(repo.findByStatus(q.status()));
     }
 }

@@ -45,7 +45,8 @@ public class TransferController {
 
     @GetMapping("/queries/transfers")
     public CompletableFuture<List<Transfer>> all(@RequestParam(defaultValue = "100") int limit) {
-        return queries.query(new Api.GetAllTransfers(limit), ResponseTypes.multipleInstancesOf(Transfer.class));
+        return queries.query(new Api.GetAllTransfers(limit), ResponseTypes.instanceOf(Api.TransferList.class))
+                .thenApply(Api.TransferList::items);
     }
 
     @GetMapping("/queries/transfers/{id}")
@@ -56,12 +57,14 @@ public class TransferController {
     @GetMapping("/queries/transfers/by-beneficiary/{beneficiaryId}")
     public CompletableFuture<List<Transfer>> byBeneficiary(@PathVariable String beneficiaryId) {
         return queries.query(new Api.GetTransfersByBeneficiary(beneficiaryId),
-                ResponseTypes.multipleInstancesOf(Transfer.class));
+                ResponseTypes.instanceOf(Api.TransferList.class))
+                .thenApply(Api.TransferList::items);
     }
 
     @GetMapping("/queries/transfers/by-status/{status}")
     public CompletableFuture<List<Transfer>> byStatus(@PathVariable Api.TransferStatus status) {
-        return queries.query(new Api.GetTransfersByStatus(status), ResponseTypes.multipleInstancesOf(Transfer.class));
+        return queries.query(new Api.GetTransfersByStatus(status), ResponseTypes.instanceOf(Api.TransferList.class))
+                .thenApply(Api.TransferList::items);
     }
 
     @ExceptionHandler(Exception.class)

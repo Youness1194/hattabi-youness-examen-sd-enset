@@ -32,8 +32,8 @@ public class BeneficiaryProjection {
     }
 
     @QueryHandler
-    public List<Beneficiary> handle(Api.GetAllBeneficiaries q) {
-        return repo.findAll().stream().limit(q.limit()).toList();
+    public Api.BeneficiaryList handle(Api.GetAllBeneficiaries q) {
+        return new Api.BeneficiaryList(repo.findAll().stream().limit(q.limit()).toList());
     }
 
     @QueryHandler
@@ -42,7 +42,8 @@ public class BeneficiaryProjection {
     }
 
     @QueryHandler
-    public List<Beneficiary> handle(Api.SearchBeneficiaries q) {
-        return repo.findByNomContainingIgnoreCaseOrPrenomContainingIgnoreCase(q.name(), q.name());
+    public Api.BeneficiaryList handle(Api.SearchBeneficiaries q) {
+        return new Api.BeneficiaryList(
+                repo.findByNomContainingIgnoreCaseOrPrenomContainingIgnoreCase(q.name(), q.name()));
     }
 }

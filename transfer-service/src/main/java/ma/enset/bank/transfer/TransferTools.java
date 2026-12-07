@@ -17,7 +17,8 @@ public class TransferTools {
 
     @Tool(description = "List all transfers (id, beneficiaryId, sourceRib, amount in DH, description, date, type, status)")
     public List<Transfer> listTransfers() {
-        return queries.query(new Api.GetAllTransfers(100), ResponseTypes.multipleInstancesOf(Transfer.class)).join();
+        return queries.query(new Api.GetAllTransfers(100), ResponseTypes.instanceOf(Api.TransferList.class)).join()
+                .items();
     }
 
     @Tool(description = "Get one transfer by its id")
@@ -28,13 +29,13 @@ public class TransferTools {
     @Tool(description = "List the transfers made to one beneficiary")
     public List<Transfer> transfersByBeneficiary(@ToolParam(description = "beneficiary id") String beneficiaryId) {
         return queries.query(new Api.GetTransfersByBeneficiary(beneficiaryId),
-                ResponseTypes.multipleInstancesOf(Transfer.class)).join();
+                ResponseTypes.instanceOf(Api.TransferList.class)).join().items();
     }
 
     @Tool(description = "List the transfers in a given status")
     public List<Transfer> transfersByStatus(
             @ToolParam(description = "PENDING, EXECUTED, REJECTED or CANCELED") Api.TransferStatus status) {
-        return queries.query(new Api.GetTransfersByStatus(status), ResponseTypes.multipleInstancesOf(Transfer.class))
-                .join();
+        return queries.query(new Api.GetTransfersByStatus(status), ResponseTypes.instanceOf(Api.TransferList.class))
+                .join().items();
     }
 }

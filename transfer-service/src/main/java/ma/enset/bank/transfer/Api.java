@@ -1,5 +1,6 @@
 package ma.enset.bank.transfer;
 
+import java.util.List;
 import java.math.BigDecimal;
 import org.axonframework.modelling.command.TargetAggregateIdentifier;
 
@@ -39,5 +40,8 @@ public final class Api {
     }
 
     public record GetTransfersByStatus(TransferStatus status) {
+    }
+
+    public record TransferList(List<Transfer> items) {
     }
 }

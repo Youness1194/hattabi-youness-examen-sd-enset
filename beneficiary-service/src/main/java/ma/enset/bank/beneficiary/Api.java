@@ -1,5 +1,6 @@
 package ma.enset.bank.beneficiary;
 
+import java.util.List;
 import org.axonframework.modelling.command.TargetAggregateIdentifier;
 
 public final class Api {
@@ -37,5 +38,8 @@ public final class Api {
     }
 
     public record SearchBeneficiaries(String name) {
+    }
+
+    public record BeneficiaryList(List<Beneficiary> items) {
     }
 }
