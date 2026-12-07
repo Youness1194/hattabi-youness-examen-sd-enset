@@ -1,13 +1,13 @@
-package ma.enset.beneficiary;
+package ma.enset.bank.transfer;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 @SpringBootApplication
-public class BeneficiaryServiceApplication {
+public class TransferServiceApplication {
 
 	public static void main(String[] args) {
-		SpringApplication.run(BeneficiaryServiceApplication.class, args);
+		SpringApplication.run(TransferServiceApplication.class, args);
 	}
 
 }

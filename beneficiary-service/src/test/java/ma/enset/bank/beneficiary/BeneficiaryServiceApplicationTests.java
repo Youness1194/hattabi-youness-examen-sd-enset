@@ -1,4 +1,4 @@
-package ma.enset.beneficiary;
+package ma.enset.bank.beneficiary;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
