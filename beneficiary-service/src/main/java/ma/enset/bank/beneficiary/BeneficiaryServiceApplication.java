@@ -7,9 +7,9 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.annotation.Bean;
 
 @SpringBootApplication
-public class BeneficiaryApplication {
+public class BeneficiaryServiceApplication {
 	public static void main(String[] args) {
-		SpringApplication.run(BeneficiaryApplication.class, args);
+		SpringApplication.run(BeneficiaryServiceApplication.class, args);
 	}
 
 	@Bean
