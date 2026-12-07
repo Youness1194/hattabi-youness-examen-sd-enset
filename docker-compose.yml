@@ -1,58 +1,49 @@
+x-env: &env
+  EUREKA_ENABLED: "true"
+  EUREKA_URL: http://discovery:8761/eureka
+  EUREKA_INSTANCE_PREFER_IP_ADDRESS: "true"
+  CONFIG_URL: http://config:8888
+  AXON_SERVERS: axonserver:8124
+
 services:
-  mysql:
-    image: mysql:8.4
-    container_name: mysql
-    environment:
-      MYSQL_ROOT_PASSWORD: root
-    ports: ["3306:3306"]
-    volumes: [mysql-data:/var/lib/mysql]
-    healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-proot"]
-      interval: 10s
-      retries: 10
-
   axonserver:
-    image: axoniq/axonserver:latest
-    container_name: axonserver
+    image: axoniq/axonserver
     ports: ["8024:8024", "8124:8124"]
+  discovery:
+    build: { context: ., args: { MODULE: discovery-service } }
+    ports: ["8761:8761"]
+  config:
+    build: { context: ., args: { MODULE: config-service } }
+    ports: ["8888:8888"]
+  beneficiary-service:
+    build: { context: ., args: { MODULE: beneficiary-service } }
+    environment: *env
+    depends_on: [axonserver, discovery]
+    ports: ["8081:8081"]
+  transfer-service:
+    build: { context: ., args: { MODULE: transfer-service } }
+    environment: *env
+    depends_on: [axonserver, discovery]
+    ports: ["8082:8082"]
+  chatbot-service:
+    build: { context: ., args: { MODULE: chatbot-service } }
     environment:
-      AXONIQ_AXONSERVER_STANDALONE: "true"
-    volumes: [axon-data:/axonserver/data, axon-events:/axonserver/events]
-
-  kafka:
-    image: apache/kafka:3.8.0
-    container_name: kafka
-    ports: ["9092:9092"]
+      EUREKA_ENABLED: "true"
+      EUREKA_URL: http://discovery:8761/eureka
+      EUREKA_INSTANCE_PREFER_IP_ADDRESS: "true"
+      OPENAI_API_KEY: ${LLM_API_KEY}
+      OPENAI_MODEL: gpt-4o-mini
+      BENEFICIARY_URL: http://beneficiary-service:8081
+      TRANSFER_URL: http://transfer-service:8082
+    depends_on: [beneficiary-service, transfer-service]
+    restart: on-failure
+    ports: ["8084:8084"]
+  gateway-service:
+    build: { context: ., args: { MODULE: gateway-service } }
     environment:
-      KAFKA_NODE_ID: 1
-      KAFKA_PROCESS_ROLES: broker,controller
-      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
-      KAFKA_LISTENERS: HOST://:9092,DOCKER://:19092,CONTROLLER://:9093
-      KAFKA_ADVERTISED_LISTENERS: HOST://localhost:9092,DOCKER://kafka:19092
-      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: HOST:PLAINTEXT,DOCKER:PLAINTEXT,CONTROLLER:PLAINTEXT
-      KAFKA_INTER_BROKER_LISTENER_NAME: DOCKER
-      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
-      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
-      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
-      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
-
-  keycloak:
-    image: quay.io/keycloak/keycloak:25.0
-    container_name: keycloak
-    command: start-dev
-    environment:
-      KEYCLOAK_ADMIN: admin
-      KEYCLOAK_ADMIN_PASSWORD: admin
-    ports: ["8080:8080"]
-
-  phpmyadmin:
-    image: phpmyadmin:latest
-    environment:
-      PMA_HOST: mysql
-    ports: ["8081:80"]
-    depends_on: [mysql]
-
-volumes:
-  mysql-data:
-  axon-data:
-  axon-events:
+      EUREKA_URL: http://discovery:8761/eureka
+      SECURITY_ENABLED: "false"
+      JWK_URI: http://keycloak:8080/realms/bank-realm/protocol/openid-connect/certs
+    depends_on: [discovery]
+    ports: ["9999:9999"]
+volumes: { ollama: {} }
